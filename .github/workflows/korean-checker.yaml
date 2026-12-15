@@ -16,6 +16,8 @@ env:
 jobs:
   check-if-Korean-is-included:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -23,6 +25,8 @@ jobs:
           fetch-depth: 0 # Fetch all history for all branches and tags
     
       - name: Setup to check Korean and upload the results
+        env:
+          PR_NUMBER: ${{ github.event.number }}
         run: |
           # Make an output directory
           if [[ ! -e $OUTPUT_DIR ]]; then
@@ -30,7 +34,7 @@ jobs:
           elif [[ ! -d $OUTPUT_DIR ]]; then
               echo "$OUTPUT_DIR already exists but is not a directory" 1>&2
           fi
-          echo ${{ github.event.number }} > ${OUTPUT_DIR}/pr-number.txt
+          echo "${PR_NUMBER}" > "${OUTPUT_DIR}/pr-number.txt"
 
       - name: Check Korean in quotes
         id: check-korean
@@ -42,15 +46,15 @@ jobs:
           git branch
           
           # Default environment variables 
-          BASE_BRANCH="origin/${{github.base_ref}}"  # origin/main
+          BASE_BRANCH="origin/${GITHUB_BASE_REF}"  # origin/main
           PR_BRANCH=${GITHUB_REF#refs/}              # pull/xx/merge
           echo "Base branch: ${BASE_BRANCH}"
           echo "Extract branch: ${GITHUB_REF#refs/}"
           
           # `github` context information
-          echo "(DEBUG) github.ref: ${{github.ref}}"
-          echo "(DEBUG) github.head_ref: ${{github.head_ref}}"
-          echo "(DEBUG) github.base_ref: ${{github.base_ref}}"
+          echo "(DEBUG) github.ref: ${GITHUB_REF}"
+          echo "(DEBUG) github.head_ref: ${GITHUB_HEAD_REF}"
+          echo "(DEBUG) github.base_ref: ${GITHUB_BASE_REF}"
           #####################################################
           
           temp_output="temp.md"
